@@ -1,51 +1,59 @@
-import Button from 'react-bootstrap/Button';
-import Form from 'react-bootstrap/Form';
-import ListaTarea from "./ListaTarea.jsx";
-import { useForm} from "react-hook-form"
+import Button from "react-bootstrap/Button";
+import Form from "react-bootstrap/Form";
+import ListaTarea from "./ListaTarea";
+import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
 
 const FormularioTarea = () => {
-    const{
-        register,
+  const {
+    register,
     handleSubmit,
     reset,
     formState: { errors },
-    } = useForm();
+  } = useForm();
+  const tareasLocalstorage = JSON.parse(localStorage.getItem('tareasKey')) || []
+  const [tareas, setTareas] = useState(tareasLocalstorage);
 
-    const posteriorValidacion = (data) => {
-        console.log(data.tarea)
-        //Limpiar el formulario
-        reset()
-    }
+  useEffect(()=>{
+   localStorage.setItem('tareasKey', JSON.stringify(tareas))
+  },[tareas])
 
+  const posteriorValidacion = (data) => {
+    //guardar la tarea en el array
+    setTareas([...tareas, data.tarea])
+    //limpiar el formulario
+    reset()
+  }
 
-    return (
-        <section className='container'>
-            <Form onSubmit={handleSubmit(posteriorValidacion)}> 
-      <Form.Group className="mb-3 d-flex justify-content-between">
+  const borrarTarea = (nombreTarea)=>{
+    const tareasFiltradas = tareas.filter((itemTarea)=> itemTarea !== nombreTarea);
+    setTareas(tareasFiltradas)
+  }
 
-        <Form.Control type="text" placeholder="Ingresa una Tarea" className='w-100' 
-
-        {...register("tarea", {required: "La tarea es un campo obligatorio",
+  return (
+    <section>
+      <Form onSubmit={handleSubmit(posteriorValidacion)}>
+        <Form.Group className="mb-3 d-flex justify-content-between">
+          <Form.Control type="text" placeholder="Ingresa una tarea" {...register('tarea',{
+            required: "La tarea es un dato obligatorio",
             minLength:{
-                value:2,
-                message: "La tarea deber tener al menos 2 caracteres"
+                value: 2,
+                message: "La tarea debe tener al menos 2 caracteres"
             },
              maxLength:{
-                value:50,
-                message: "La tarea deber tener como maximo 50 caracteres"
+                value: 50,
+                message: "La tarea debe tener como maximo 50 caracteres"
             }
-        })} />
-
-        <Button variant="primary" type="submit">
-        +
-      </Button>
-      </Form.Group>
-        <Form.Text className="text-danger">{errors.tarea?.message} </Form.Text>
-    </Form>
-
-    <ListaTarea></ListaTarea>
-        </section>
-    );
+          })}/>
+          <Button variant="primary" type="submit">
+            ➕
+          </Button>
+        </Form.Group>
+        <Form.Text className="text-danger">{errors.tarea?.message}</Form.Text>
+      </Form>
+      <ListaTarea tareas={tareas} borrarTarea={borrarTarea}/>
+    </section>
+  );
 };
 
 export default FormularioTarea;
