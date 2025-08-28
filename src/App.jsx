@@ -1,12 +1,12 @@
 import Footer from "./components/Footer";
+import FormularioTarea from "./components/FormularioTarea";
 
 function App(){
   return(
     <>
     <main className="conatiner my-4">
-      <h1>Hola Mundo</h1>
-
-    <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Labore, quaerat. Eum voluptate cum similique excepturi eaque. Atque perferendis modi quidem minus porro earum. Ratione culpa facere cum, alias provident quam?</p>
+      <h1 className="text-center">Lista de Tareas</h1>
+      <FormularioTarea></FormularioTarea>
     </main>
 
     <Footer></Footer>
